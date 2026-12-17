@@ -7,6 +7,8 @@ To see what every page does, open the guide and video in [`walkthrough/`](walkth
 - `walkthrough/SITE-CRM-Chat-guide.html`: screenshots and an explanation of every page (open it in a browser)
 - `walkthrough/SITE-CRM-Chat-walkthrough.mp4`: a 9-minute video with voice-over
 
+The same information as this README, plus every feature and the iOS steps, is in a printable PDF: [`docs/SITE-CRM-Chat-Documentation.pdf`](docs/SITE-CRM-Chat-Documentation.pdf).
+
 ---
 
 ## How it fits together
