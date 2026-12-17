@@ -1,0 +1,65 @@
+// SITE CRM brand colors, taken from the logo:
+//   navy  #0D2F42  (logo background / headers)
+//   blue  #0B7AB8  (logo mark / buttons, links, accents)
+// https://ionicframework.com/docs/theming/colors
+
+:root {
+  --crm-navy: #0d2f42;
+  --crm-navy-rgb: 13, 47, 66;
+
+  --ion-color-primary: #0b7ab8;
+  --ion-color-primary-rgb: 11, 122, 184;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0a6ba2;
+  --ion-color-primary-tint: #2387bf;
+
+  --ion-color-secondary: #0d2f42;
+  --ion-color-secondary-rgb: 13, 47, 66;
+  --ion-color-secondary-contrast: #ffffff;
+  --ion-color-secondary-contrast-rgb: 255, 255, 255;
+  --ion-color-secondary-shade: #0b293a;
+  --ion-color-secondary-tint: #254455;
+
+  --ion-color-tertiary: #34b7f1;
+  --ion-color-tertiary-rgb: 52, 183, 241;
+  --ion-color-tertiary-contrast: #0d2f42;
+  --ion-color-tertiary-contrast-rgb: 13, 47, 66;
+  --ion-color-tertiary-shade: #2ea1d4;
+  --ion-color-tertiary-tint: #48bef2;
+
+  --ion-color-success: #1fa855;
+  --ion-color-success-rgb: 31, 168, 85;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #1b944b;
+  --ion-color-success-tint: #35b166;
+
+  --ion-color-dark: #0d2f42;
+  --ion-color-dark-rgb: 13, 47, 66;
+  --ion-color-dark-contrast: #ffffff;
+  --ion-color-dark-contrast-rgb: 255, 255, 255;
+  --ion-color-dark-shade: #0b293a;
+  --ion-color-dark-tint: #254455;
+
+  --ion-font-family: 'Poppins', -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+// One common header everywhere: white bar, navy text and icons, thin line underneath.
+app-header ion-toolbar,
+ion-menu ion-toolbar {
+  --background: #ffffff;
+  --color: var(--crm-navy);
+  --border-color: #e9edef;
+  --border-width: 0 0 1px 0;
+
+  ion-menu-button,
+  ion-button {
+    --color: var(--crm-navy);
+  }
+}
+
+// Mobile tab bar: selected tab in brand blue.
+ion-tab-bar {
+  --color-selected: var(--ion-color-primary);
+}

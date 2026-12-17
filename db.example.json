@@ -1,0 +1,32 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Admin",
+      "email": "admin@crmchat.com",
+      "password": "change-me"
+    },
+    {
+      "name": "Pooja S G",
+      "email": "admin@homes247.in",
+      "password": "change-me",
+      "id": "ghfE1eduM9g"
+    },
+    {
+      "name": "Pooja1 S G",
+      "email": "admin@homes247.in",
+      "password": "change-me",
+      "id": "ghfE1eduM9g_2"
+    },
+    {
+      "name": "pallavi",
+      "email": "pallvi@gmail.com",
+      "password": "change-me",
+      "id": "rBGm8C1MFC4"
+    }
+  ],
+  "messages": [],
+  "$schema": "./node_modules/json-server/schema.json",
+  "groups": [],
+  "schedules": []
+}

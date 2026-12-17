@@ -1,0 +1,106 @@
+.login-bg {
+  --background: var(--crm-navy);
+}
+
+.login-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  padding: 30px;
+}
+
+.logo-section {
+  text-align: center;
+  margin-bottom: 40px;
+
+  ion-icon {
+    font-size: 80px;
+  }
+
+  h1 {
+    font-weight: 700;
+    color: #ffffff;
+    margin-top: 10px;
+    margin-bottom: 5px;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin: 0;
+  }
+}
+
+.form-section {
+  width: 100%;
+  max-width: 400px;
+
+  .custom-input {
+    --background: white;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    
+    ion-input {
+      --padding-start: 10px;
+    }
+  }
+
+  .login-btn {
+    margin-top: 24px;
+    --border-radius: 12px;
+    font-weight: bold;
+    --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.4);
+  }
+}
+
+.error-msg {
+  color: var(--ion-color-danger);
+  font-size: 14px;
+  text-align: center;
+  margin-top: 5px;
+}
+
+.signup-section {
+  margin-top: 40px;
+  text-align: center;
+  
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 5px;
+  }
+  
+  ion-button {
+    font-weight: bold;
+  }
+}
+
+// SITE CRM brand: navy screen, white text, blue actions
+.logo-section {
+  ion-icon {
+    color: #ffffff;
+    background: var(--ion-color-primary);
+    border-radius: 22px;
+    padding: 14px;
+    font-size: 56px;
+  }
+
+  p {
+    color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+.error-msg {
+  color: #ff9b9b;
+}
+
+.signup-section {
+  p {
+    color: rgba(255, 255, 255, 0.7);
+  }
+
+  ion-button {
+    --color: #7fd3ff;
+  }
+}

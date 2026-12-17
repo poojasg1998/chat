@@ -1,0 +1,30 @@
+<ion-content class="login-bg">
+  <div class="login-container">
+    <div class="logo-section">
+      <ion-icon name="chatbubbles" color="primary"></ion-icon>
+      <h1>CRM Chat</h1>
+      <p>Sign in to continue</p>
+    </div>
+
+    <div class="form-section">
+      <ion-item class="custom-input">
+        <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+        <ion-input [(ngModel)]="email" type="email" placeholder="Email"></ion-input>
+      </ion-item>
+
+      <ion-item class="custom-input">
+        <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+        <ion-input [(ngModel)]="password" type="password" placeholder="Password" (keyup.enter)="login()"></ion-input>
+      </ion-item>
+
+      <p class="error-msg" *ngIf="error">{{ error }}</p>
+
+      <ion-button expand="block" class="login-btn" (click)="login()">Log In</ion-button>
+    </div>
+
+    <div class="signup-section">
+      <p>Don't have an account?</p>
+      <ion-button fill="clear" routerLink="/signup">Sign Up</ion-button>
+    </div>
+  </div>
+</ion-content>

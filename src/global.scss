@@ -1,0 +1,86 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+
+@import "@ionic/angular/css/core.css";
+
+/* Emoji picker (chat room) */
+@import "../node_modules/@ctrl/ngx-emoji-mart/picker.css";
+@import "../node_modules/quill/dist/quill.snow.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+@import "@ionic/angular/css/palettes/dark.system.css";
+/* Android/iOS app: Capacitor reports the status-bar / navigation-bar sizes as --safe-area-inset-*.
+   Ionic leaves room using --ion-safe-area-*, so pass them on (falls back to the browser's own values). */
+:root {
+  --ion-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --ion-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --ion-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --ion-safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+/* Formatted (WordPad-style) messages: chat bubbles, previews and PDFs */
+.rich-msg {
+  white-space: normal;
+  word-break: break-word;
+
+  p, h1, h2, h3, blockquote, pre { margin: 0; }
+  h1 { font-size: 1.5em; }
+  h2 { font-size: 1.3em; }
+  h3 { font-size: 1.15em; }
+  ul, ol { margin: 2px 0; padding-left: 1.4em; }
+  li { margin: 1px 0; }
+  a { color: #0b7ab8; text-decoration: underline; }
+  blockquote { border-left: 3px solid #c7d3db; padding-left: 8px; color: #54656f; }
+  pre, code { font-family: Consolas, Menlo, monospace; background: rgba(0, 0, 0, 0.06); border-radius: 4px; }
+  pre { padding: 6px 8px; white-space: pre-wrap; }
+  .ql-align-center { text-align: center; }
+  .ql-align-right { text-align: right; }
+  .ql-align-justify { text-align: justify; }
+  .ql-size-small { font-size: 0.75em; }
+  .ql-size-large { font-size: 1.5em; }
+  .ql-size-huge { font-size: 2.2em; line-height: 1.2; }
+  .ql-font-serif { font-family: Georgia, "Times New Roman", serif; }
+  .ql-font-monospace { font-family: Consolas, Menlo, monospace; }
+  @for $i from 1 through 8 {
+    .ql-indent-#{$i} { padding-left: #{$i * 1.5}em; }
+  }
+}
+
+/* Emoji pictures inside message text (bubbles, thread panel, previews) stay text-sized */
+img.in-emoji {
+  width: 1.3em;
+  height: 1.3em;
+  vertical-align: -0.3em;
+  margin: 0 1px;
+}

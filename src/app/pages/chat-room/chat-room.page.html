@@ -1,0 +1,433 @@
+<ion-header class="ion-no-border">
+  <!-- Normal header -->
+  <ion-toolbar class="chat-toolbar" *ngIf="!selected">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/chat-list" text=""></ion-back-button>
+    </ion-buttons>
+    <div class="contact" role="button" tabindex="0" (click)="openPanel('info')" (keydown.enter)="openPanel('info')"
+         [attr.aria-label]="(isGroup ? 'Group info for ' : 'Contact info for ') + contactName">
+      <ion-avatar class="header-avatar"><img [src]="contactAvatar" alt="" /></ion-avatar>
+      <div class="contact-text">
+        <div class="contact-name">{{ contactName }}</div>
+        <div class="contact-status" [class.active]="activityText">{{ headerStatus }}</div>
+      </div>
+    </div>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Video call" (click)="flash('Calls are not available yet')"><ion-icon name="videocam-outline"></ion-icon></ion-button>
+      <ion-button aria-label="Voice call" (click)="flash('Calls are not available yet')"><ion-icon name="call-outline"></ion-icon></ion-button>
+      <ion-button aria-label="More options" [attr.aria-expanded]="showMenu" (click)="showMenu = !showMenu"><ion-icon name="ellipsis-vertical"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <!-- Selection header (after long-press / right-click on a message) -->
+  <ion-toolbar class="chat-toolbar selection" *ngIf="selected">
+    <ion-buttons slot="start">
+      <ion-button aria-label="Close" (click)="clearSelection()"><ion-icon name="close"></ion-icon></ion-button>
+    </ion-buttons>
+    <ion-title>1 selected</ion-title>
+    <ion-buttons slot="end">
+      <ion-button aria-label="Reply" (click)="reply()"><ion-icon name="arrow-undo"></ion-icon></ion-button>
+      <ion-button aria-label="Reply in thread" title="Reply in thread" (click)="openThread(selected)"><ion-icon name="chatbubbles-outline"></ion-icon></ion-button>
+      <ion-button aria-label="Copy" *ngIf="selected.text" (click)="copy()"><ion-icon name="copy-outline"></ion-icon></ion-button>
+      <ion-button aria-label="Download" *ngIf="selected.fileUrl" [href]="src(selected)" target="_blank" [attr.download]="selected.fileName">
+        <ion-icon name="download-outline"></ion-icon>
+      </ion-button>
+      <ion-button aria-label="Delete" *ngIf="isMine(selected)" (click)="deleteSelected()"><ion-icon name="trash-outline"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content #chatContent class="chat-bg" [scrollEvents]="true" (ionScroll)="onScroll()">
+  <!-- Older messages: load by themselves when you scroll near the top, or with the button -->
+  <div class="load-older" *ngIf="hasMore">
+    <div class="lo-busy" *ngIf="loadingOlder; else loBtn">
+      <span class="lo-spin"></span> Loading older messages…
+    </div>
+    <ng-template #loBtn>
+      <button type="button" class="lo-btn" (click)="loadOlder()">
+        <ion-icon name="arrow-up-outline"></ion-icon> Load older messages
+      </button>
+    </ng-template>
+  </div>
+
+  <div class="chat-container" (click)="showAttach = false">
+    <div class="encryption-note" *ngIf="!hasMore">
+      <ion-icon name="lock-closed"></ion-icon>
+      <ng-container *ngIf="isGroup; else oneToOne">Messages are only shared between members of {{ contactName }} in SITE CRM.</ng-container>
+      <ng-template #oneToOne>Messages are only shared between you and {{ contactName }} in SITE CRM.</ng-template>
+    </div>
+
+    <ng-container *ngFor="let msg of messages; let i = index; trackBy: trackByMessage">
+      <div class="date-separator" *ngIf="showDateSeparator(i)"><span>{{ dateLabel(msg.timestamp) }}</span></div>
+
+      <!-- Group events, e.g. "Admin created group …" -->
+      <div class="system-msg" *ngIf="msg.type === 'system'"><span>{{ msg.text }}</span></div>
+
+      <div class="message-wrapper" *ngIf="msg.type !== 'system'" [id]="'msg-' + msg.id"
+           [class.sent]="isMine(msg)" [class.received]="!isMine(msg)"
+           [class.first]="isFirstOfGroup(i)" [class.is-selected]="selected === msg">
+        <div class="message-bubble"
+             [class.media]="(msg.type === 'image' || msg.type === 'video') && !msg.deleted"
+             [class.big-emoji]="bigEmoji(msg) && !msg.deleted && !msg.replyTo"
+             [class.doc]="msg.type === 'file' && !msg.deleted"
+             (contextmenu)="select(msg, $event)"
+             (pointerdown)="onBubblePointerDown(msg)" (pointerup)="cancelLongPress()"
+             (pointerleave)="cancelLongPress()" (pointermove)="cancelLongPress()">
+
+          <!-- Deleted -->
+          <p class="message-text deleted" *ngIf="msg.deleted">
+            <ion-icon name="ban-outline"></ion-icon>
+            {{ isMine(msg) ? 'You deleted this message' : 'This message was deleted' }}
+          </p>
+
+          <!-- Group: who sent it (first message of a run) -->
+          <span class="sender-name" *ngIf="isGroup && !isMine(msg) && isFirstOfGroup(i)" [style.color]="nameColor(msg.sender)">{{ msg.sender }}</span>
+
+          <ng-container *ngIf="!msg.deleted">
+            <!-- Quoted reply -->
+            <div class="quote" *ngIf="msg.replyTo" (click)="jumpTo(msg.replyTo.id)">
+              <span class="quote-sender">{{ msg.replyTo.sender }}</span>
+              <span class="quote-text">{{ msg.replyTo.preview }}</span>
+            </div>
+
+            <ng-container [ngSwitch]="msg.type || 'text'">
+              <img *ngSwitchCase="'image'" class="media-img" [src]="src(msg)" [alt]="msg.fileName" loading="lazy"
+                   (click)="openViewer(msg)" (load)="onMediaLoaded($event)" />
+
+              <video *ngSwitchCase="'video'" class="media-video" [src]="src(msg)" controls preload="metadata"></video>
+
+              <app-audio-bubble *ngSwitchCase="'audio'" [src]="src(msg)" [duration]="msg.duration" [mine]="isMine(msg)"
+                                [voice]="!!msg.fileName?.startsWith('voice-')"
+                                [avatar]="senderAvatar(msg)">
+              </app-audio-bubble>
+
+              <ng-container *ngSwitchCase="'file'">
+                <a class="doc-card" [href]="src(msg)" [attr.download]="msg.fileName" (click)="downloadDoc(msg, $event)">
+                  <!-- PDF: top of the first page, like WhatsApp -->
+                  <img class="doc-thumb" *ngIf="docPreview(msg) as p" [src]="p.thumb" alt="" (load)="onMediaLoaded($event)" />
+                  <div class="doc-row">
+                    <span class="doc-badge" [attr.data-kind]="fileKind(msg.fileName)">
+                      <span class="doc-ext">{{ fileExt(msg.fileName) | slice:0:4 }}</span>
+                    </span>
+                    <span class="doc-name" [title]="msg.fileName">{{ docLabel(msg.fileName) }}</span>
+                    <span class="doc-dl" *ngIf="msg.status !== 'sending'" [class.busy]="downloading.has(msg.id)"
+                          [attr.aria-label]="'Download ' + msg.fileName">
+                      <ion-icon *ngIf="!downloading.has(msg.id)" name="arrow-down"></ion-icon>
+                    </span>
+                  </div>
+                </a>
+                <span class="doc-sub">{{ docMeta(msg.fileName, msg.fileSize) }}</span>
+              </ng-container>
+            </ng-container>
+
+            <div class="upload-overlay" *ngIf="msg.status === 'sending' && msg.type && msg.type !== 'text'">
+              <div class="spinner"></div>
+            </div>
+
+            <!-- Voice note transcript -->
+            <button type="button" class="vt" *ngIf="msg.type === 'audio' && msg.transcript" (click)="toggleTranscript(msg)"
+                    [class.open]="expandedTranscripts.has(msg.id || msg.localId)" [attr.aria-expanded]="expandedTranscripts.has(msg.id || msg.localId)">
+              <span class="vt-label"><ion-icon name="document-text-outline"></ion-icon>Transcript<ion-icon *ngIf="msg.transcript.length > 110" name="chevron-down-outline" class="vt-more"></ion-icon></span>
+              <span class="vt-text">{{ msg.transcript }}</span>
+            </button>
+
+            <div class="message-text rich-msg" *ngIf="msg.html; else plainText" [innerHTML]="richHtml(msg.html)"></div>
+            <ng-template #plainText><p class="message-text" *ngIf="msg.text" [innerHTML]="richText(msg.text, msg.mentions)"></p></ng-template>
+          </ng-container>
+
+          <span class="meta">
+            <ion-icon *ngIf="msg.scheduled" name="alarm-outline" class="sched" title="Sent by a schedule"></ion-icon>
+            <span class="time">{{ msg.timestamp | date:'shortTime' }}</span>
+            <ng-container *ngIf="isMine(msg) && !msg.deleted">
+              <ion-icon *ngIf="msg.status === 'sending'" name="time-outline" class="tick"></ion-icon>
+              <ion-icon *ngIf="!msg.status || msg.status === 'sent'" name="checkmark" class="tick"></ion-icon>
+              <ion-icon *ngIf="msg.status === 'read'" name="checkmark-done" class="tick read"></ion-icon>
+              <button *ngIf="msg.status === 'failed'" type="button" class="failed" (click)="retry(msg)" aria-label="Not sent, retry">
+                <ion-icon name="alert-circle"></ion-icon>
+              </button>
+            </ng-container>
+          </span>
+
+          <!-- Thread: "3 replies · Last reply 2:30 PM" (the replies themselves stay in the thread) -->
+          <button type="button" class="thread-link" *ngIf="msg.threadCount && !msg.deleted" (click)="openThread(msg)">
+            <span class="tl-faces">
+              <img *ngFor="let n of msg.threadUsers" [src]="avatarOf(n)" [alt]="n" />
+            </span>
+            <span class="tl-count">{{ msg.threadCount }} {{ msg.threadCount === 1 ? 'reply' : 'replies' }}</span>
+            <span class="tl-last">{{ lastReplyLabel(msg.threadLast) }}</span>
+            <ion-icon name="chevron-forward"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</ion-content>
+
+<!-- Jump to latest -->
+<button type="button" class="scroll-down" *ngIf="showScrollDown" (click)="scrollToBottom()" aria-label="Scroll to latest">
+  <span class="count" *ngIf="newWhileAway">{{ newWhileAway }}</span>
+  <ion-icon name="chevron-down"></ion-icon>
+</button>
+
+<div class="notice" *ngIf="notice" role="status">{{ notice }}</div>
+
+<ion-footer class="ion-no-border chat-footer">
+  <!-- Formatted message from a "remind me" schedule, ready to send -->
+  <div class="rich-draft" *ngIf="richDraft" role="region" aria-label="Scheduled message ready to send">
+    <div class="rd-head">
+      <ion-icon name="alarm-outline"></ion-icon>
+      <span>Scheduled message, ready to send</span>
+      <button type="button" class="rd-x" (click)="richDraft = undefined" aria-label="Discard">✕</button>
+    </div>
+    <div class="rd-body rich-msg" [innerHTML]="richHtml(richDraft.html)"></div>
+    <div class="rd-actions">
+      <button type="button" class="rd-edit" (click)="editRichDraftAsText()">Edit as text</button>
+      <button type="button" class="rd-send" (click)="sendRichDraft()"><ion-icon name="send"></ion-icon>Send</button>
+    </div>
+  </div>
+  <!-- Hidden file pickers: the attach sheet and the camera button open one of them -->
+  <input #docInput type="file" hidden multiple
+         accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.zip,application/pdf" (change)="onFilePicked($event, true)" />
+  <input #mediaInput type="file" hidden multiple accept="image/*,video/*" (change)="onFilePicked($event)" />
+  <input #cameraInput type="file" hidden accept="image/*" capture="environment" (change)="onFilePicked($event)" />
+  <input #audioInput type="file" hidden accept="audio/*" (change)="onFilePicked($event)" />
+
+  <!-- While recording: what is being said, written down live -->
+  <div class="live-transcript" *ngIf="recording && transcribing">
+    <ion-icon name="document-text-outline"></ion-icon>
+    <span *ngIf="liveTranscript; else listening">{{ transcriptFinal }}<i>{{ transcriptInterim }}</i></span>
+    <ng-template #listening><span class="lt-wait">Listening… speak to see the text here</span></ng-template>
+  </div>
+
+  <!-- @mention suggestions (groups) -->
+  <div class="mention-list" *ngIf="mentionOpen && !threadParent" role="listbox" aria-label="Mention someone">
+    <button type="button" *ngFor="let u of mentionMatches; let k = index" role="option" [attr.aria-selected]="k === mentionIndex"
+            [class.on]="k === mentionIndex" (mousedown)="pickMention(u, $event)">
+      <img [src]="avatarOf(u.name)" alt="" /><span>{{ u.name }}</span>
+    </button>
+  </div>
+
+  <!-- Locked recording: timer, live wave, then Delete / Pause / Send -->
+  <div class="rec-locked" *ngIf="recordLocked">
+    <div class="rec-top">
+      <span class="rec-time">{{ formatSeconds(recordSeconds) }}</span>
+      <div class="wave-live" [class.paused]="recordPaused">
+        <span *ngFor="let n of waveIdx" [style.animation-delay]="(n * 45) + 'ms'"></span>
+      </div>
+      <ion-icon name="mic" class="rec-dot" [class.paused]="recordPaused"></ion-icon>
+    </div>
+    <div class="rec-actions">
+      <button type="button" class="rec-del" (click)="stopRecording(true)" aria-label="Delete recording"><ion-icon name="trash-outline"></ion-icon></button>
+      <button type="button" class="rec-pause" (click)="togglePauseRecording()">
+        <ion-icon [name]="recordPaused ? 'mic' : 'pause'"></ion-icon>{{ recordPaused ? 'Resume' : 'Pause' }}
+      </button>
+      <button type="button" class="rec-send" (click)="stopRecording(false)" aria-label="Send voice message"><ion-icon name="send"></ion-icon></button>
+    </div>
+  </div>
+
+  <div class="wa-compose" *ngIf="!recordLocked">
+    <!-- The message box: a tall white pill (a reply's quote sits inside it, on top) -->
+    <div class="wa-box" *ngIf="!recording">
+      <div class="wa-replybar" *ngIf="replyTo">
+        <div class="quote">
+          <span class="quote-sender">{{ replyTo.sender }}</span>
+          <span class="quote-text">{{ replyTo.preview }}</span>
+        </div>
+        <button type="button" class="wa-ib small" (click)="replyTo = undefined" aria-label="Cancel reply"><ion-icon name="close"></ion-icon></button>
+      </div>
+      <div class="wa-input-row">
+        <button type="button" class="wa-ib" (click)="toggleEmoji()" [attr.aria-label]="showEmoji ? 'Keyboard' : 'Emoji'">
+          <ion-icon [name]="showEmoji ? 'keypad-outline' : 'happy-outline'"></ion-icon>
+        </button>
+        <div #composer class="wa-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Message"
+             data-placeholder="Message" (input)="onEditorInput()" (keydown)="onKeydown($event)" (paste)="onEditorPaste($event)"
+             (keyup)="saveRange()" (mouseup)="saveRange()" (blur)="saveRange()" (focus)="showAttach = false"></div>
+        <button type="button" class="wa-ib" (click)="toggleAttach()" aria-label="Attach"><ion-icon name="attach-outline"></ion-icon></button>
+        <button type="button" class="wa-ib" *ngIf="!newMessage.trim()" (click)="pick('camera')" aria-label="Camera"><ion-icon name="camera-outline"></ion-icon></button>
+      </div>
+    </div>
+
+    <!-- Holding the mic: a red mic, the time and "Slide to cancel" take the box's place -->
+    <div class="wa-recording" *ngIf="recording">
+      <ion-icon name="mic" class="rec-dot"></ion-icon>
+      <span class="rec-time">{{ formatSeconds(recordSeconds) }}</span>
+      <div class="slide-cancel" [style.transform]="'translateX(' + slideX + 'px)'" [style.opacity]="1 + slideX / 140">
+        <ion-icon name="chevron-back"></ion-icon><span>Slide to cancel</span>
+      </div>
+    </div>
+    <div class="lock-pill" *ngIf="recording" [style.transform]="'translateY(' + slideY + 'px)'">
+      <ion-icon name="lock-closed"></ion-icon><ion-icon name="chevron-up"></ion-icon>
+    </div>
+
+    <!-- The big round button: send when there is text, otherwise the microphone (hold to record) -->
+    <div class="wa-action">
+      <button type="button" class="wa-round" *ngIf="newMessage.trim() && !recording" (click)="sendMessage()" aria-label="Send">
+        <ion-icon name="send"></ion-icon>
+      </button>
+      <button type="button" class="wa-round mic" *ngIf="!newMessage.trim() || recording" [class.active]="recording"
+              [style.transform]="recording ? 'translate(' + slideX + 'px,' + slideY + 'px) scale(1.35)' : ''"
+              (pointerdown)="onMicDown($event)" (pointermove)="onMicMove($event)"
+              (pointerup)="onMicUp()" (pointercancel)="onMicUp()" (contextmenu)="$event.preventDefault()"
+              aria-label="Hold to record a voice message">
+        <ion-icon name="mic"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Attach sheet: a handle and rounded buttons, under the message box -->
+  <div class="attach-inline" *ngIf="showAttach && !recordLocked">
+    <div class="attach-handle"></div>
+    <div class="attach-grid">
+      <button type="button" (click)="pick('doc')"><span class="attach-pill"><ion-icon name="document-text" style="color:#6f5be8"></ion-icon></span>Document</button>
+      <button type="button" (click)="pick('media')"><span class="attach-pill"><ion-icon name="images" style="color:#1f7bff"></ion-icon></span>Photos &amp; videos</button>
+      <button type="button" (click)="pick('camera')"><span class="attach-pill"><ion-icon name="camera" style="color:#ff2e74"></ion-icon></span>Camera</button>
+      <button type="button" (click)="pick('audio')"><span class="attach-pill"><ion-icon name="headset" style="color:#fa6533"></ion-icon></span>Audio</button>
+    </div>
+  </div>
+
+  <!-- Emoji panel: search / emojis / delete on top, 7 big emojis a row, "Recents", groups bar at the bottom -->
+  <div class="wa-emoji-panel" *ngIf="showEmoji && !recordLocked">
+    <div class="wa-emoji-top">
+      <button type="button" (click)="emojiSearchOn = !emojiSearchOn" aria-label="Search emojis"><ion-icon name="search-outline"></ion-icon></button>
+      <span class="seg"><ion-icon name="happy-outline"></ion-icon></span>
+      <button type="button" (click)="backspace()" aria-label="Delete"><ion-icon name="backspace-outline"></ion-icon></button>
+    </div>
+    <emoji-mart set="google" [sheetSize]="64" [emojiSize]="34" [perLine]="7" [emojiTooltip]="false" [showPreview]="false"
+                [color]="'#0B7AB8'" [i18n]="emojiI18n" [class.search-on]="emojiSearchOn"
+                (emojiSelect)="insertEmoji($event.emoji.native)"></emoji-mart>
+  </div>
+</ion-footer>
+
+<!-- Attachment preview before sending (a document comes up from the bottom; photos/videos full screen) -->
+<div class="overlay preview" [class.doc-pick]="pending.type === 'file'" *ngIf="pending" (click)="pending.type === 'file' && cancelPending()">
+  <div class="overlay-top" (click)="$event.stopPropagation()">
+    <button type="button" class="icon-btn" (click)="cancelPending()" aria-label="Cancel"><ion-icon name="close"></ion-icon></button>
+    <span class="overlay-title">{{ pending.fileName }}</span>
+  </div>
+  <div class="preview-body" (click)="$event.stopPropagation()">
+    <img *ngIf="pending.type === 'image'" [src]="pending.previewUrl" alt="Photo to send" />
+    <video *ngIf="pending.type === 'video'" [src]="pending.previewUrl" controls></video>
+    <audio *ngIf="pending.type === 'audio'" [src]="pending.previewUrl" controls></audio>
+    <img class="preview-pdf" *ngIf="pending.type === 'file' && pending.pdf" [src]="pending.pdf.thumb" alt="First page" />
+    <div class="preview-doc" *ngIf="pending.type === 'file'">
+      <ion-icon name="document-text-outline"></ion-icon>
+      <div class="pd-text">
+        <b>{{ pending.fileName }}</b>
+        <span>{{ docMeta(pending.fileName, pending.blob.size) }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="preview-bottom" (click)="$event.stopPropagation()">
+    <input type="text" [(ngModel)]="caption" placeholder="Add a caption" maxlength="1024" (keydown.enter)="sendPending()" aria-label="Caption" autocomplete="off" />
+    <button type="button" class="wa-round" (click)="sendPending()" aria-label="Send"><ion-icon name="send"></ion-icon></button>
+  </div>
+</div>
+
+<!-- Full screen image viewer -->
+<div class="overlay viewer" *ngIf="viewerUrl" (click)="viewerUrl = ''">
+  <div class="overlay-top">
+    <button type="button" class="icon-btn light" aria-label="Close"><ion-icon name="close"></ion-icon></button>
+    <a class="icon-btn light" [href]="viewerUrl" target="_blank" download (click)="$event.stopPropagation()" aria-label="Download"><ion-icon name="download-outline"></ion-icon></a>
+  </div>
+  <img [src]="viewerUrl" alt="" (click)="$event.stopPropagation()" />
+</div>
+
+<!-- Thread: one message and its replies; replies don't show in the main chat -->
+<div class="thread-backdrop" *ngIf="threadParent" (click)="closeThread()">
+  <section class="thread-panel" role="dialog" aria-label="Thread" (click)="$event.stopPropagation()">
+    <header class="th-head">
+      <button type="button" class="th-icon" (click)="closeThread()" aria-label="Close thread"><ion-icon name="close"></ion-icon></button>
+      <div>
+        <div class="th-title">Thread</div>
+        <div class="th-sub">{{ contactName }}</div>
+      </div>
+    </header>
+
+    <div class="th-body" #threadBody>
+      <div class="th-parent">
+        <img class="th-av" [src]="isMine(threadParent) ? myAvatar : avatarOf(threadParent.sender)" alt="" />
+        <div class="th-main">
+          <div class="th-line">
+            <b [style.color]="isMine(threadParent) ? null : nameColor(threadParent.sender)">{{ isMine(threadParent) ? 'You' : threadParent.sender }}</b>
+            <span>{{ threadParent.timestamp | date:'shortTime' }}</span>
+          </div>
+          <p class="th-text" *ngIf="threadParent.text; else parentPreview" [innerHTML]="richText(threadParent.text, threadParent.mentions)"></p>
+          <ng-template #parentPreview><p class="th-text muted">{{ previewOf(threadParent) }}</p></ng-template>
+          <p class="th-text muted" *ngIf="threadParent.transcript">“{{ threadParent.transcript }}”</p>
+        </div>
+      </div>
+
+      <div class="th-divider"><span>{{ threadMessages.length }} {{ threadMessages.length === 1 ? 'reply' : 'replies' }}</span></div>
+
+      <div class="th-reply" *ngFor="let r of threadMessages; trackBy: trackByMessage" [class.mine]="isMine(r)">
+        <img class="th-av" [src]="isMine(r) ? myAvatar : avatarOf(r.sender)" alt="" />
+        <div class="th-main">
+          <div class="th-line">
+            <b [style.color]="isMine(r) ? null : nameColor(r.sender)">{{ isMine(r) ? 'You' : r.sender }}</b>
+            <span>{{ r.timestamp | date:'shortTime' }}</span>
+            <ion-icon *ngIf="r.status === 'sending'" name="time-outline" class="th-tick"></ion-icon>
+            <button *ngIf="r.status === 'failed'" type="button" class="failed" (click)="retry(r)" aria-label="Not sent, retry"><ion-icon name="alert-circle"></ion-icon></button>
+          </div>
+          <p class="th-text" *ngIf="!r.deleted; else gone" [innerHTML]="richText(r.text, r.mentions)"></p>
+          <ng-template #gone><p class="th-text muted"><ion-icon name="ban-outline"></ion-icon> This reply was deleted</p></ng-template>
+        </div>
+      </div>
+      <p class="th-empty" *ngIf="!threadMessages.length">No replies yet. Start the thread below.</p>
+    </div>
+
+    <footer class="th-foot">
+      <div class="mention-list in-thread" *ngIf="mentionOpen && threadParent" role="listbox" aria-label="Mention someone">
+        <button type="button" *ngFor="let u of mentionMatches; let k = index" role="option" [attr.aria-selected]="k === mentionIndex"
+                [class.on]="k === mentionIndex" (mousedown)="pickMention(u, $event)">
+          <img [src]="avatarOf(u.name)" alt="" /><span>{{ u.name }}</span>
+        </button>
+      </div>
+      <div class="th-box">
+        <div #threadComposer class="wa-editor th-editor" contenteditable="true" role="textbox" aria-multiline="true"
+             aria-label="Reply in thread" [attr.data-placeholder]="isGroup ? 'Reply… type @ to mention' : 'Reply in thread…'"
+             (input)="onEditorInput()" (keydown)="onKeydown($event)" (paste)="onEditorPaste($event)"
+             (keyup)="saveRange()" (mouseup)="saveRange()" (blur)="saveRange()"></div>
+        <button type="button" class="wa-round th-send" [disabled]="!threadDraft.trim()" (click)="sendMessage()" aria-label="Send reply">
+          <ion-icon name="send"></ion-icon>
+        </button>
+      </div>
+    </footer>
+  </section>
+</div>
+
+<!-- Voice note done: send the voice note, its text, or both -->
+<div class="vr-backdrop" *ngIf="voiceReview" (click)="closeVoiceReview()">
+  <section class="vr-sheet" role="dialog" aria-label="Send voice message" (click)="$event.stopPropagation()">
+    <div class="vr-head">
+      <span class="vr-title"><ion-icon name="mic"></ion-icon> Voice message · {{ formatSeconds(voiceReview.duration) }}</span>
+      <button type="button" class="vr-x" (click)="closeVoiceReview()" aria-label="Discard voice message"><ion-icon name="trash-outline"></ion-icon></button>
+    </div>
+    <audio [src]="voiceReview.url" controls preload="metadata"></audio>
+    <label class="vr-label" for="vr-text">Transcript <span>· you can fix it before sending</span></label>
+    <textarea id="vr-text" rows="4" maxlength="5000" [(ngModel)]="voiceReview.text"></textarea>
+    <div class="vr-actions">
+      <button type="button" class="vr-btn" (click)="sendVoice(voiceReview, 'voice')"><ion-icon name="mic-outline"></ion-icon>Voice only</button>
+      <button type="button" class="vr-btn" (click)="sendVoice(voiceReview, 'text')" [disabled]="!voiceReview.text.trim()"><ion-icon name="text-outline"></ion-icon>Text only</button>
+      <button type="button" class="vr-btn primary" (click)="sendVoice(voiceReview, 'both')" [disabled]="!voiceReview.text.trim()"><ion-icon name="send"></ion-icon>Send both</button>
+    </div>
+  </section>
+</div>
+
+<!-- Header ⋮ menu -->
+<div class="menu-backdrop" *ngIf="showMenu" (click)="showMenu = false">
+  <div class="hdr-menu" role="menu" (click)="$event.stopPropagation()">
+    <button type="button" role="menuitem" (click)="openPanel('info')"><ion-icon name="people-outline"></ion-icon>{{ isGroup ? 'Group info & members' : 'Contact info' }}</button>
+    <button type="button" role="menuitem" (click)="openPanel('export')"><ion-icon name="document-text-outline"></ion-icon>Export chat as PDF</button>
+    <button type="button" role="menuitem" (click)="openPanel('schedule')"><ion-icon name="alarm-outline"></ion-icon>Scheduled messages</button>
+  </div>
+</div>
+
+<app-chat-info *ngIf="showInfo" (click)="showInfo = false" (closed)="showInfo = false"
+               [isGroup]="isGroup" [name]="contactName" [avatar]="contactAvatar" [members]="members" [meId]="me.id"
+               [contactId]="contactId" [createdBy]="groupCreatedBy" [createdAt]="groupCreatedAt"></app-chat-info>
+
+<app-chat-export *ngIf="showExport" (closed)="showExport = false"
+                 [roomId]="roomId" [roomName]="contactName" [isGroup]="isGroup" [me]="me"></app-chat-export>
+
+<app-chat-schedule *ngIf="showSchedule" (click)="showSchedule = false" (closed)="showSchedule = false"
+                   [roomId]="roomId" [roomName]="contactName" [contactId]="contactId" [me]="me"></app-chat-schedule>

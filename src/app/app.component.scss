@@ -1,0 +1,84 @@
+.global-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100vw;
+
+  &.with-layout {
+    ion-router-outlet {
+      position: relative;
+      flex: 1;
+      contain: layout size style;
+    }
+  }
+}
+
+// Reminder from a "remind me" schedule
+.reminder-banner {
+  position: fixed;
+  top: calc(10px + var(--ion-safe-area-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3000;
+  width: min(94vw, 460px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border-radius: 14px;
+  background: #0d2f42;
+  color: #fff;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  animation: rb-in 0.25s ease-out;
+}
+
+@keyframes rb-in {
+  from { opacity: 0; transform: translate(-50%, -16px); }
+}
+
+.rb-icon {
+  font-size: 24px;
+}
+
+.rb-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  b {
+    font-size: 15px;
+  }
+
+  span {
+    font-size: 13px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.rb-open {
+  border: 0;
+  border-radius: 18px;
+  height: 36px;
+  padding: 0 14px;
+  background: #0b7ab8;
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.rb-x {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  opacity: 0.7;
+  font-size: 16px;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+}

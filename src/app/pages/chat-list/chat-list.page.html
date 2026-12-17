@@ -1,0 +1,91 @@
+<ion-content>
+  <ion-searchbar placeholder="Search chats..." [(ngModel)]="search" [debounce]="150"></ion-searchbar>
+
+  <p class="empty" *ngIf="loading">Loading chats…</p>
+  <p class="empty error" *ngIf="error">{{ error }}</p>
+  <p class="empty" *ngIf="!loading && !error && filtered.length === 0">No chats found</p>
+
+  <ion-list lines="none">
+    <ion-item *ngFor="let c of filtered; trackBy: trackById" [routerLink]="['/chat-room']"
+      [queryParams]="roomParams(c)" detail="false" class="chat-item">
+      <div slot="start" class="avatar-wrap">
+        <ion-avatar><img [src]="c.avatar" alt="" /></ion-avatar>
+        <span class="online-dot" *ngIf="c.online && !c.isGroup"></span>
+        <span class="group-mark" *ngIf="c.isGroup"><ion-icon name="people"></ion-icon></span>
+      </div>
+      <ion-label>
+        <div class="row">
+          <h2 class="name">{{ c.contactName }}</h2>
+          <span class="time" [class.unread]="c.unreadCount > 0">{{ c.time }}</span>
+        </div>
+        <div class="row">
+          <p class="last-message">
+            <ion-icon *ngIf="c.lastFromMe && c.lastStatus" class="tick" [class.read]="c.lastStatus === 'read'"
+              [name]="c.lastStatus === 'read' ? 'checkmark-done' : 'checkmark'"></ion-icon>
+            {{ c.lastMessage || 'Tap to start chatting' }}
+          </p>
+          <span class="badges">
+            <span class="mention-badge" *ngIf="c.mentioned" title="You were mentioned">@</span>
+            <span class="thread-badge" *ngIf="c.threadUnread" [title]="c.threadUnread + ' new thread replies'">
+              <ion-icon name="chatbubbles-outline"></ion-icon>{{ c.threadUnread }}
+            </span>
+            <span class="badge" *ngIf="c.unreadCount > 0">{{ c.unreadCount }}</span>
+          </span>
+        </div>
+      </ion-label>
+    </ion-item>
+  </ion-list>
+
+  <!-- Scheduled messages (any chat) -->
+  <button type="button" class="schedule-fab" (click)="showSchedules = true" aria-label="Scheduled messages" title="Scheduled messages">
+    <ion-icon name="alarm-outline"></ion-icon>
+  </button>
+
+  <!-- New group -->
+  <button type="button" class="new-group-fab" (click)="openGroupSheet()" aria-label="New group">
+    <ion-icon name="people"></ion-icon><span>New group</span>
+  </button>
+</ion-content>
+
+<div class="group-sheet-backdrop" *ngIf="groupSheet" (click)="groupSheet = false">
+  <div class="group-sheet" role="dialog" aria-label="New group" (click)="$event.stopPropagation()">
+    <div class="gs-head">
+      <button type="button" class="gs-icon" (click)="groupSheet = false" aria-label="Close"><ion-icon name="close"></ion-icon></button>
+      <div>
+        <div class="gs-title">New group</div>
+        <div class="gs-sub">{{ groupPicked.size ? groupPicked.size + ' of ' + groupUsers.length + ' selected' : 'Add members' }}</div>
+      </div>
+    </div>
+
+    <div class="gs-name">
+      <span class="gs-avatar"><ion-icon name="people"></ion-icon></span>
+      <input type="text" [(ngModel)]="groupName" placeholder="Group name" maxlength="60" aria-label="Group name" autocomplete="off" />
+    </div>
+
+    <div class="gs-chips" *ngIf="pickedUsers.length">
+      <button type="button" class="gs-chip" *ngFor="let u of pickedUsers" (click)="togglePick(u.id)" [attr.aria-label]="'Remove ' + u.name">
+        <img [src]="u.avatar" alt="" />{{ u.name }}<ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+
+    <input class="gs-search" type="search" [(ngModel)]="groupSearch" placeholder="Search people" aria-label="Search people" />
+
+    <div class="gs-list">
+      <button type="button" class="gs-user" *ngFor="let u of groupMatches" (click)="togglePick(u.id)"
+              [class.on]="groupPicked.has(u.id)" [attr.aria-pressed]="groupPicked.has(u.id)">
+        <img [src]="u.avatar" alt="" />
+        <span class="gs-uname">{{ u.name }}</span>
+        <span class="gs-check"><ion-icon name="checkmark"></ion-icon></span>
+      </button>
+      <p class="gs-empty" *ngIf="!groupMatches.length">No people found</p>
+    </div>
+
+    <p class="gs-error" *ngIf="groupError">{{ groupError }}</p>
+    <button type="button" class="gs-create" [disabled]="!groupName.trim() || !groupPicked.size || groupBusy" (click)="createGroup()">
+      {{ groupBusy ? 'Creating…' : 'Create group' }}
+    </button>
+  </div>
+</div>
+
+<app-chat-schedule *ngIf="showSchedules" (click)="showSchedules = false" (closed)="showSchedules = false"
+                   roomId="" [targets]="scheduleTargets" [me]="me"></app-chat-schedule>

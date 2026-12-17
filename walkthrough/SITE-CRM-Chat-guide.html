@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SITE CRM Chat – what it does (reference guide)</title>
+<style>
+  :root { --navy: #0D2F42; --blue: #0B7AB8; --text: #14232c; --muted: #5b6b75; --line: #e2e8ec; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 "Segoe UI", system-ui, sans-serif; color: var(--text); background: #f4f7f9; }
+  header { background: linear-gradient(135deg, var(--navy), #114a68); color: #fff; padding: 48px 24px 40px; }
+  header .wrap, main { max-width: 1080px; margin: 0 auto; }
+  header h1 { margin: 0 0 8px; font-size: 38px; }
+  header p { margin: 0; opacity: .9; max-width: 760px; }
+  main { padding: 28px 24px 60px; }
+  h2 { color: var(--navy); margin: 44px 0 14px; font-size: 26px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 20px 24px; }
+  video { width: 100%; border-radius: 14px; background: #000; display: block; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  ol.toc { columns: 2; margin: 0; padding-left: 22px; }
+  .mini { font-size: 11px; font-weight: 700; color: #137a3f; background: #e8f7ee; border-radius: 6px; padding: 1px 6px; }
+  .feature { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; margin: 16px 0; }
+  .feature figure { margin: 0; }
+  .feature img { width: 100%; border-radius: 18px; border: 6px solid #0a1a24; display: block; }
+  .feature h3 { margin: 10px 0 8px; font-size: 22px; color: var(--navy); }
+  .feature ul { margin: 0 0 12px; padding-left: 20px; }
+  .say { margin: 0; color: var(--muted); border-left: 3px solid var(--blue); padding-left: 12px; }
+  .tag { display: inline-block; font-size: 13px; font-weight: 700; border-radius: 999px; padding: 3px 12px; }
+  .tag.new { background: #e8f7ee; color: #137a3f; }
+  .tag.wa { background: #e3f1fa; color: var(--blue); }
+  .tag.info, .tag.sum { background: #eef1f3; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--navy); color: #fff; font-weight: 600; }
+  tr.hl td { background: #f3fbf6; }
+  code { background: #eef2f5; padding: 1px 6px; border-radius: 5px; font-size: 14px; }
+  pre { background: #0f1d25; color: #e8eef2; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font-size: 14px; }
+  @media (max-width: 720px) { .feature { grid-template-columns: 1fr; } .feature figure { max-width: 260px; } .grid2 { grid-template-columns: 1fr; } ol.toc { columns: 1; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>SITE CRM Chat</h1>
+  <p>Team chat inside the SITE CRM app: one-to-one chats and groups, documents, voice notes and emoji, plus daily report scheduling, threads and PDF export. It works in the browser and as an Android app.</p>
+</div></header>
+<main>
+
+  <h2>Video walkthrough (with voice)</h2>
+  <video controls preload="metadata" src="SITE-CRM-Chat-walkthrough.mp4"></video>
+  <p style="color:var(--muted)">If the video does not play here, open <code>SITE-CRM-Chat-walkthrough.mp4</code> from this folder.</p>
+
+  <h2>What this project does</h2>
+  <div class="grid2">
+    <div class="card"><b>For the team</b><br>Sales and site staff chat one to one or in groups, share floor plans, photos and voice notes, and send daily reports. The member list comes from the CRM users, so nobody has to add phone contacts.</div>
+    <div class="card"><b>For managers</b><br>Daily reports go out by themselves, or people are reminded to send them at a fixed time. Any chat can be exported as a clean PDF for a date range, for records or reviews.</div>
+  </div>
+
+  <h2>All pages and functions</h2>
+  <div class="card"><ol class="toc"><li><a href="#01-login">1. Login</a></li><li><a href="#02-chat-list">2. Chat list</a></li><li><a href="#03-chat-room">3. Chat room</a></li><li><a href="#04-actions">4. Message actions</a></li><li><a href="#05-reply">5. Reply to a message</a></li><li><a href="#06-thread">6. Threads</a> <span class="mini">NEW</span></li><li><a href="#07-mention">7. @Mentions</a></li><li><a href="#08-formatting">8. Text formatting</a></li><li><a href="#09-emoji">9. Emoji</a></li><li><a href="#10-attach">10. Attach files</a></li><li><a href="#11-documents">11. Documents</a></li><li><a href="#12a-voice-hold">12. Voice notes: hold to record</a></li><li><a href="#12b-voice-lock">13. Voice notes: slide up to lock</a></li><li><a href="#12c-voice-review">14. Voice notes: transcript</a> <span class="mini">NEW</span></li><li><a href="#13-new-group">15. Create a group</a></li><li><a href="#14-menu">16. Chat menu</a></li><li><a href="#15-info">17. Group info &amp; members</a></li><li><a href="#16-export">18. Export chat as PDF</a> <span class="mini">NEW</span></li><li><a href="#17-pdf">19. The exported PDF</a> <span class="mini">NEW</span></li><li><a href="#18-sched-list">20. Scheduled messages</a> <span class="mini">NEW</span></li><li><a href="#19-sched-picker">21. Choose the chat</a> <span class="mini">NEW</span></li><li><a href="#20-sched-form">22. Time, days and delivery</a> <span class="mini">NEW</span></li><li><a href="#21-sched-editor">23. WordPad-style editor</a> <span class="mini">NEW</span></li><li><a href="#22-auto-sent">24. Auto send in action</a> <span class="mini">NEW</span></li><li><a href="#23-reminder">25. Remind me</a> <span class="mini">NEW</span></li><li><a href="#24-ready">26. Ready to send</a> <span class="mini">NEW</span></li></ol></div>
+  
+  <section class="feature" id="01-login">
+    <figure><img src="images/01-login.png" alt="Login screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag info">SITE CRM Chat</span>
+      <h3>1. Login</h3>
+      <ul><li>Sign in with your CRM email and password</li><li>New users can sign up</li><li>You stay signed in on this device</li></ul>
+      <p class="say">This is the login page. Each team member signs in with their CRM email and password. New users can tap Sign up. After signing in, the app remembers you on this device.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="02-chat-list">
+    <figure><img src="images/03-chat-list.png" alt="Chat list screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>2. Chat list</h3>
+      <ul><li>All one-to-one chats and groups</li><li>Last message, time and unread count</li><li>Green dot = online now</li><li>Search chats at the top</li><li>Thread badge shows new thread replies</li></ul>
+      <p class="say">The Messages tab opens the chat list. You see every chat and group with the last message, the time, and the unread count. A green dot means the person is online right now. Use the search bar to find a chat. The small speech bubble badge shows new replies inside threads. At the bottom right there are two buttons: the alarm button for scheduled messages, and New group.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="03-chat-room">
+    <figure><img src="images/04-chat-room.png" alt="Chat room screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>3. Chat room</h3>
+      <ul><li>SITE CRM colours and chat wallpaper</li><li>Group name and members in the header</li><li>Sent and read ticks</li><li>Documents, voice notes and photos in line</li></ul>
+      <p class="say">Tap a chat to open it. The design follows WhatsApp, in SITE CRM colours. The header shows the group name and its members. Your messages are on the right in blue, with ticks for sent and read. Documents, voice notes and formatted reports all appear in the conversation.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="04-actions">
+    <figure><img src="images/06-selected.png" alt="Message actions screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>4. Message actions</h3>
+      <ul><li>Long-press a message to select it</li><li>Reply, reply in thread, copy</li><li>Download files, delete your own messages</li><li>Scroll up to load older messages</li></ul>
+      <p class="say">Long-press any message to select it. The top bar changes to show actions: reply, reply in a thread, copy, download for files, and delete for your own messages. When a chat is long, older messages load automatically as you scroll up.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="05-reply">
+    <figure><img src="images/08-reply.png" alt="Reply to a message screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>5. Reply to a message</h3>
+      <ul><li>Quoted message above the message box</li><li>Tap the cross to cancel</li><li>The reply shows the original message</li></ul>
+      <p class="say">Choose reply, and the original message is quoted above the message box, just like WhatsApp. Type your answer and send. Tap the cross to cancel the reply.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="06-thread">
+    <figure><img src="images/07-thread.png" alt="Threads screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>6. Threads</h3>
+      <ul><li>Replies stay in a side panel</li><li>Main chat stays clean</li><li>&quot;3 replies&quot; link under the message</li><li>Everyone in the group can join the thread</li></ul>
+      <p class="say">This is a new feature that WhatsApp does not have: threads. Instead of filling the main chat with replies, you can discuss one message in its own thread. The main chat only shows a small link, like three replies. Tap it to open the thread panel and continue the discussion there.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="07-mention">
+    <figure><img src="images/09-mention.png" alt="@Mentions screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>7. @Mentions</h3>
+      <ul><li>Type @ to pick a group member</li><li>The name is highlighted in the message</li><li>The person gets a mention badge</li></ul>
+      <p class="say">In a group, type the at sign to mention someone. A list of members appears. Pick a name, and it is highlighted in blue in the message. The mentioned person sees a mention badge in their chat list.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="08-formatting">
+    <figure><img src="images/24-formatted-sent.png" alt="Text formatting screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>8. Text formatting</h3>
+      <ul><li>*bold*  _italic_  ~strike~</li><li>Bullet and numbered lists</li><li>Same markers as WhatsApp</li></ul>
+      <p class="say">You can format text the WhatsApp way. Put stars around words for bold, underscores for italic, and tildes for strike through. Lines starting with a dash or a number become lists.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="09-emoji">
+    <figure><img src="images/10-emoji.png" alt="Emoji screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>9. Emoji</h3>
+      <ul><li>Full emoji keyboard with categories</li><li>Recently used emoji at the top</li><li>Search emoji by name</li><li>Same emoji look on every phone</li></ul>
+      <p class="say">Tap the smiley face to open the emoji keyboard. Recently used emoji appear at the top, and you can search by name. Emoji are shown as pictures, so they look the same on every phone and computer.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="10-attach">
+    <figure><img src="images/11-attach.png" alt="Attach files screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>10. Attach files</h3>
+      <ul><li>Document: PDF, Word, Excel, PowerPoint, ZIP</li><li>Photos and videos</li><li>Camera: take a photo now</li><li>Audio files</li></ul>
+      <p class="say">The paper clip opens the attach menu. You can send documents like PDF, Word and Excel, photos and videos, a new photo from the camera, or an audio file.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="11-documents">
+    <figure><img src="images/05-chat-top.png" alt="Documents screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>11. Documents</h3>
+      <ul><li>PDFs show their first page</li><li>Name, pages and size on the card</li><li>Download button saves the file</li><li>On the phone: saved in Documents / SITE CRM</li></ul>
+      <p class="say">Documents arrive as a card. For PDFs, the first page is shown as a preview, with the file name, number of pages and size. Tap the download button to save it. On the phone, files are saved in the Documents, SITE CRM folder.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="12a-voice-hold">
+    <figure><img src="images/12a-rec-hold.png" alt="Voice notes: hold to record screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>12. Voice notes: hold to record</h3>
+      <ul><li>Hold the mic button to record</li><li>Release to send at once</li><li>Slide left to cancel</li><li>A quick tap shows a hint; others see &quot;recording…&quot;</li></ul>
+      <p class="say">Voice notes work like WhatsApp. Press and hold the microphone button to record. The timer runs while you talk. Release your finger, and the voice note is sent. If you change your mind, slide your finger to the left, past Slide to cancel, and the recording is thrown away. A quick tap does not send anything; it only shows the hint, hold to record. While you record, the others in the chat see recording, in the header.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="12b-voice-lock">
+    <figure><img src="images/12b-rec-locked.png" alt="Voice notes: slide up to lock screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>13. Voice notes: slide up to lock</h3>
+      <ul><li>Slide up to the lock to go hands-free</li><li>Live wave and timer</li><li>Pause and resume</li><li>Delete or send when done</li></ul>
+      <p class="say">For a long message, slide your finger up to the lock. Now you can let go, and recording carries on hands free. You see the timer and a live sound wave. Tap pause to stop for a moment, and tap again to resume. When you are done, tap the bin to delete it, or the blue button to send.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="12c-voice-review">
+    <figure><img src="images/12c-review.png" alt="Voice notes: transcript screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>14. Voice notes: transcript</h3>
+      <ul><li>Your words are written down live</li><li>Fix the text before sending</li><li>Send voice only, text only, or both</li><li>New: not in WhatsApp</li></ul>
+      <p class="say">This part is new, and not in WhatsApp. While you speak, the app writes your words down, live, above the mic. After you finish, you can play it back, correct the text, and choose to send the voice note only, the text only, or both together. Live transcription works in the browser. In the Android app, the voice note is sent straight away, without a transcript.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="13-new-group">
+    <figure><img src="images/16-new-group.png" alt="Create a group screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>15. Create a group</h3>
+      <ul><li>Tap New group on the chat list</li><li>Name the group, pick members</li><li>Members come from the CRM user list</li></ul>
+      <p class="say">To create a group, tap New group on the chat list. Enter a name and pick the members. The member list comes straight from the CRM users, so your whole team is already there.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="14-menu">
+    <figure><img src="images/12-menu.png" alt="Chat menu screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag info">SITE CRM Chat</span>
+      <h3>16. Chat menu</h3>
+      <ul><li>Group info and members</li><li>Export chat as PDF</li><li>Scheduled messages for this chat</li></ul>
+      <p class="say">The three dot menu at the top right of a chat has three options: group info and members, export chat as PDF, and scheduled messages for this chat.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="15-info">
+    <figure><img src="images/13-info.png" alt="Group info &amp; members screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag wa">Works like WhatsApp</span>
+      <h3>17. Group info &amp; members</h3>
+      <ul><li>Who created the group and when</li><li>All members with online status</li><li>Group admin badge</li></ul>
+      <p class="say">Group info shows who created the group and when, and the full member list. You can see who is online, and the group admin is marked with a badge.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="16-export">
+    <figure><img src="images/14-export.png" alt="Export chat as PDF screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>18. Export chat as PDF</h3>
+      <ul><li>Today, yesterday, last 7 days, this month</li><li>Whole chat, or pick your own dates</li><li>Include thread replies if you want</li><li>Saved on the phone and ready to share</li></ul>
+      <p class="say">Export chat as PDF is new. WhatsApp can only export a plain text file. Here you choose which messages: today, yesterday, the last seven days, this month, the whole chat, or your own dates. You can include thread replies too. On the phone, the PDF is saved and the share menu opens right away.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="17-pdf">
+    <figure><img src="images/26-pdf.jpg" alt="The exported PDF screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>19. The exported PDF</h3>
+      <ul><li>Looks like the chat: bubbles, names, times</li><li>Threads, documents and transcripts included</li><li>Header with chat name, date range and who exported it</li></ul>
+      <p class="say">This is the exported PDF. It looks like the chat itself, with names, times and message bubbles. Thread replies, documents and voice note transcripts are included, so it works well as a record for the office.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="18-sched-list">
+    <figure><img src="images/17-sched-list.png" alt="Scheduled messages screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>20. Scheduled messages</h3>
+      <ul><li>Daily reports at a fixed time</li><li>For any chat or group</li><li>Turn each schedule on or off</li><li>Edit or delete anytime</li></ul>
+      <p class="say">Now the biggest new feature: scheduled messages. WhatsApp cannot do this. Tap the alarm button on the chat list to see all your schedules. Each card shows the time, the chat, the days, and the message. Switch a schedule on or off, edit it, or delete it.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="19-sched-picker">
+    <figure><img src="images/18-sched-picker.png" alt="Choose the chat screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>21. Choose the chat</h3>
+      <ul><li>Pick any chat or group</li><li>Search by name</li></ul>
+      <p class="say">Tap New schedule, then pick which chat or group the message should go to. You can search by name.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="20-sched-form">
+    <figure><img src="images/19-sched-form.png" alt="Time, days and delivery screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>22. Time, days and delivery</h3>
+      <ul><li>Set the time</li><li>Repeat: every day, weekdays, Mon–Sat, or pick days</li><li>Auto send: posts by itself</li><li>Remind me: you check the text, then send</li></ul>
+      <p class="say">Set the time and the days: every day, weekdays, Monday to Saturday, or any days you pick. Then choose the delivery. Auto send posts the message by itself at that time. Remind me sends you a notification, so you can fill in the numbers and send it yourself.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="21-sched-editor">
+    <figure><img src="images/20-sched-editor.png" alt="WordPad-style editor screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>23. WordPad-style editor</h3>
+      <ul><li>Font, size, bold, italic, underline, strike</li><li>Text colour and highlight</li><li>Align, lists, indent, links</li><li>+ Date / + Day fill in automatically</li><li>Live preview of the message</li></ul>
+      <p class="say">The message is written in a WordPad style editor. You can change the font and size, use bold, italic, underline, colours and highlight, align text, and make lists. Plus Date and Plus Day insert today's date and weekday automatically when the message is sent. The preview shows exactly how it will look in the chat.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="22-auto-sent">
+    <figure><img src="images/25-auto-sent.png" alt="Auto send in action screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>24. Auto send in action</h3>
+      <ul><li>Report posted at the set time</li><li>Date filled in automatically</li><li>Alarm icon marks scheduled messages</li><li>Colours and formatting kept</li></ul>
+      <p class="say">Here the auto send schedule has posted the daily report by itself. The date is filled in, the colours and formatting are kept, and a small alarm icon shows it came from a schedule.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="23-reminder">
+    <figure><img src="images/21-reminder.png" alt="Remind me screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>25. Remind me</h3>
+      <ul><li>Banner (and notification) at the set time</li><li>Open &amp; send jumps to the chat</li><li>Dismiss with the cross</li></ul>
+      <p class="say">With remind me, a banner appears at the set time. In the browser you also get a notification. Tap Open and send to go straight to the chat.</p>
+    </div>
+  </section>
+
+  <section class="feature" id="24-ready">
+    <figure><img src="images/22-ready-card.png" alt="Ready to send screen" loading="lazy"></figure>
+    <div class="body">
+      <span class="tag new">NEW · not in WhatsApp</span>
+      <h3>26. Ready to send</h3>
+      <ul><li>Formatted message waits above the box</li><li>Send as it is</li><li>Or Edit as text to change it</li></ul>
+      <p class="say">The scheduled message waits above the message box, with its formatting. Tap Send to post it as it is, or Edit as text to change it first.</p>
+    </div>
+  </section>
+
+  <h2>New compared with WhatsApp</h2>
+  <table>
+    <tr><th>Function</th><th>SITE CRM Chat</th><th>WhatsApp</th></tr>
+    <tr class=""><td>One-to-one chats and groups</td><td>Yes</td><td>Yes</td></tr>
+    <tr class=""><td>Read ticks, online dot, typing / recording status</td><td>Yes</td><td>Yes</td></tr>
+    <tr class=""><td>Reply (quote), copy, delete, @mentions</td><td>Yes</td><td>Yes</td></tr>
+    <tr class=""><td>Emoji, documents, photos, camera, voice notes</td><td>Yes</td><td>Yes</td></tr>
+    <tr class=""><td>PDF first-page preview on documents</td><td>Yes</td><td>Yes</td></tr>
+    <tr class=""><td>*bold* _italic_ ~strike~ and lists</td><td>Yes</td><td>Yes</td></tr>
+    <tr class="hl"><td>Threads (replies in a side panel)</td><td>Yes</td><td>No – replies stay in the main chat</td></tr>
+    <tr class=""><td>Voice note + written transcript, send either or both</td><td>Yes (browser)</td><td>Can show a transcript to the listener, but you cannot send it as text</td></tr>
+    <tr class="hl"><td>Scheduled messages – auto send</td><td>Yes</td><td>No</td></tr>
+    <tr class="hl"><td>Scheduled messages – &quot;remind me&quot; then send</td><td>Yes</td><td>No</td></tr>
+    <tr class="hl"><td>{date} / {day} filled in automatically</td><td>Yes</td><td>No</td></tr>
+    <tr class="hl"><td>WordPad-style formatting: colours, fonts, sizes, alignment</td><td>Yes (scheduled messages)</td><td>No</td></tr>
+    <tr class="hl"><td>Export chat as formatted PDF, with date range and threads</td><td>Yes</td><td>No – plain .txt export only</td></tr>
+    <tr class="hl"><td>Team list comes from the CRM users</td><td>Yes</td><td>No – phone contacts</td></tr>
+    <tr class=""><td>Voice and video calls</td><td>Not yet</td><td>Yes</td></tr>
+    <tr class=""><td>Status / stories, end-to-end encryption</td><td>No</td><td>Yes</td></tr>
+  </table>
+  <p style="color:var(--muted)">Green rows are functions WhatsApp does not have.</p>
+
+  <h2>How it is built</h2>
+  <div class="card">
+    <ul>
+      <li><b>App:</b> Ionic + Angular (folder <code>src/</code>). The same code runs in the browser and, through Capacitor, as the Android app (folder <code>android/</code>).</li>
+      <li><b>Server:</b> Node.js + Express REST API on port 3001 and Socket.IO live updates on port 3000 (<code>backend/server.js</code>). Data is stored in <code>db.json</code>; uploaded files in <code>backend/uploads</code>.</li>
+      <li><b>Live updates:</b> new messages, online status, typing, read ticks, reminders.</li>
+      <li><b>Schedules:</b> the server checks every 20 seconds and posts or reminds at the set time, in the time zone of the person who made the schedule.</li>
+      <li><b>Formatted messages:</b> the WordPad-style editor is the Quill plugin. Every formatted message is filtered so only safe formatting (colours, fonts, lists, links) is kept.</li>
+      <li><b>PDF export:</b> built inside the app with jsPDF and html2canvas, then downloaded (browser) or saved to Documents/SITE CRM and shared (phone).</li>
+    </ul>
+  </div>
+
+  <h2>How to run it</h2>
+  <div class="card">
+    <p><b>1. Start the server</b></p>
+    <pre>cd backend
+node server.js</pre>
+    <p><b>2. Start the web app</b> (opens on http://localhost:8101)</p>
+    <pre>ionic serve --port 8101</pre>
+    <p><b>3. Android app:</b> install <code>android/app/build/outputs/apk/debug/app-debug.apk</code> on the phone. The phone must be on the same Wi-Fi as the PC. The server address is in <code>src/environments/environment.ts</code> (<code>serverHost</code>); change it if the PC's IP changes, then rebuild.</p>
+    <p><b>4. Windows Firewall:</b> allow ports 3000 and 3001 once (admin PowerShell), so phones can connect:</p>
+    <pre>New-NetFirewallRule -DisplayName "SITE CRM backend" -Direction Inbound -Protocol TCP -LocalPort 3000,3001 -Action Allow -Profile Private</pre>
+  </div>
+
+  <h2>Known limits</h2>
+  <div class="card">
+    <ul>
+      <li>Voice and video calls are not built yet (the buttons show "Calls are not available yet").</li>
+      <li>In the Android app, voice notes are sent without a transcript (speech-to-text works in the browser).</li>
+      <li>In the Android app, "remind me" shows as a banner while the app is open; there is no phone notification when the app is closed.</li>
+      <li>iPhone: the app can be built for iOS, but that needs a Mac with Xcode.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>

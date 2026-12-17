@@ -1,0 +1,7 @@
+{
+  "name": "CRMChat",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

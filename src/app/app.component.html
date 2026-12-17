@@ -1,0 +1,21 @@
+<ion-app *ngIf="{ showMenu: showMenu$ | async } as state">
+  <app-menu *ngIf="state.showMenu"></app-menu>
+  
+  <div class="global-wrapper" [class.with-layout]="state.showMenu">
+    <app-header *ngIf="state.showMenu"></app-header>
+    
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+    
+    <app-footer *ngIf="state.showMenu"></app-footer>
+  </div>
+  <!-- Reminder from a scheduled message -->
+  <div class="reminder-banner" *ngIf="reminder" role="alert">
+    <div class="rb-icon">⏰</div>
+    <div class="rb-text">
+      <b>{{ reminder.title }}</b>
+      <span>Time to send to {{ reminder.roomName || 'the chat' }}</span>
+    </div>
+    <button type="button" class="rb-open" (click)="openReminder()">Open &amp; send</button>
+    <button type="button" class="rb-x" (click)="dismissReminder()" aria-label="Dismiss reminder">✕</button>
+  </div>
+</ion-app>

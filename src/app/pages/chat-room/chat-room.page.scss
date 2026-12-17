@@ -1,0 +1,2019 @@
+// SITE CRM brand: navy #0D2F42, blue #0B7AB8 (see src/theme/variables.scss)
+$navy: var(--crm-navy);
+$blue: var(--ion-color-primary);
+$sent-bg: #d6ecf8;      // light tint of the logo blue for my bubbles
+$received-bg: #ffffff;
+$text: #111b21;
+$muted: #667781;
+
+:host {
+  user-select: none;
+  // Chat wallpaper (same picture as the clients-chats reference), behind messages and the message box together
+  background: #f3efe9 url('/assets/chat-bg.svg') center / cover no-repeat;
+}
+
+// ---------- Header ----------
+// Same white header as the rest of the app
+.chat-toolbar {
+  --background: #ffffff;
+  --color: #{$navy};
+  --min-height: 60px;
+  --border-color: #e9edef;
+  --border-width: 0 0 1px 0;
+
+  ion-back-button,
+  ion-button {
+    --color: #{$navy};
+  }
+
+  // After long-press: a light blue tint so it is clear a message is selected
+  &.selection {
+    --background: #e7f2f9;
+  }
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.header-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.contact-text {
+  min-width: 0;
+  color: $navy;
+}
+
+.contact-name {
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-status {
+  font-size: 12.5px;
+  color: $muted;
+  min-height: 15px;
+
+  &.active {
+    color: $blue;
+  }
+}
+
+// ---------- Messages ----------
+.chat-bg {
+  --background: transparent;
+}
+
+.chat-container {
+  padding: 8px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.encryption-note {
+  align-self: center;
+  max-width: 85%;
+  margin: 8px 0 12px;
+  padding: 6px 12px;
+  background: #fff5c4;
+  color: #54656f;
+  font-size: 12px;
+  text-align: center;
+  border-radius: 8px;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+
+  ion-icon {
+    vertical-align: -2px;
+  }
+}
+
+.date-separator {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0 6px;
+
+  span {
+    background: #fff;
+    color: #54656f;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.message-wrapper {
+  display: flex;
+  width: 100%;
+  padding: 1px 0;
+  border-radius: 6px;
+  transition: background 0.3s;
+
+  &.first {
+    margin-top: 6px;
+  }
+
+  &.sent {
+    justify-content: flex-end;
+
+    .message-bubble {
+      background: $sent-bg;
+    }
+
+    &.first .message-bubble {
+      border-top-right-radius: 0;
+    }
+  }
+
+  &.received {
+    justify-content: flex-start;
+
+    .message-bubble {
+      background: $received-bg;
+    }
+
+    &.first .message-bubble {
+      border-top-left-radius: 0;
+    }
+  }
+
+  &.is-selected,
+  &.flash {
+    background: rgba(11, 122, 184, 0.18);
+  }
+}
+
+.message-bubble {
+  max-width: min(75%, 520px);
+  padding: 6px 8px 6px 10px;
+  border-radius: 8px;
+  box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: default;
+  -webkit-touch-callout: none;
+
+  &.media {
+    padding: 3px;
+
+    .message-text {
+      padding: 4px 6px 0;
+    }
+
+    .meta {
+      padding: 0 6px 2px;
+    }
+  }
+
+  &.big-emoji {
+    background: transparent !important;
+    box-shadow: none;
+
+    .message-text {
+      font-size: 44px;
+      line-height: 1.15;
+    }
+  }
+}
+
+.message-text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: $text;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+
+  &.deleted {
+    font-style: italic;
+    color: $muted;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+}
+
+.meta {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  margin-left: 16px;
+
+  .time {
+    font-size: 11px;
+    color: $muted;
+  }
+
+  .tick {
+    font-size: 16px;
+    color: #8696a0;
+
+    &.read {
+      color: #34b7f1;
+    }
+  }
+
+  .failed {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--ion-color-danger);
+    font-size: 18px;
+    display: flex;
+    cursor: pointer;
+  }
+}
+
+.quote {
+  border-left: 4px solid $blue;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 6px;
+  padding: 5px 8px;
+  margin-bottom: 4px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  min-width: 0;
+
+  .quote-sender {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: $blue;
+  }
+
+  .quote-text {
+    font-size: 13px;
+    color: $muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.media-img,
+.media-video {
+  display: block;
+  max-width: 100%;
+  width: 300px;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #dfe5e8;
+}
+
+.media-img {
+  cursor: zoom-in;
+}
+
+// ---------- Document message (WhatsApp style) ----------
+// Bubble: card on top; below it the details on the left and the time on the right.
+.message-bubble.doc {
+  // card fills the bubble to its edges; the bubble's rounded corners clip it
+  padding: 0 0 5px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+
+  > * {
+    grid-column: 1 / -1;
+  }
+
+  .doc-sub {
+    grid-column: 1;
+  }
+
+  .meta {
+    grid-column: 2;
+    margin: 0;
+    padding-right: 9px;
+  }
+
+  .message-text {
+    padding: 5px 9px 0;
+  }
+
+  .quote {
+    margin: 4px 4px 3px;
+  }
+}
+
+.doc-card {
+  display: block;
+  box-sizing: border-box;
+  width: 280px;
+  max-width: 100%;
+  border-radius: 0;
+  overflow: hidden;
+  text-decoration: none;
+  color: $text;
+  cursor: pointer;
+
+  // PDF first page, top part
+  .doc-thumb {
+    display: block;
+    width: 100%;
+    height: 140px;
+    object-fit: cover;
+    object-position: top;
+    background: #fff;
+  }
+
+  .doc-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 10px 8px;
+    background: rgba(11, 20, 26, 0.05);
+    transition: background 0.15s;
+  }
+
+  &:hover .doc-row {
+    background: rgba(11, 20, 26, 0.08);
+  }
+
+  // A page with a folded corner and the file type on it
+  .doc-badge {
+    --kind: #5b7083;
+    position: relative;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 38px;
+    border-radius: 3px 9px 3px 3px;
+    background: var(--kind);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 5px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 10px;
+      height: 10px;
+      border-radius: 0 0 0 3px;
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    &[data-kind='pdf'] { --kind: #e5252a; }
+    &[data-kind='word'] { --kind: #2b5797; }
+    &[data-kind='excel'] { --kind: #1d7044; }
+    &[data-kind='ppt'] { --kind: #d24726; }
+    &[data-kind='zip'] { --kind: #7a6a53; }
+  }
+
+  .doc-ext {
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1;
+  }
+
+  .doc-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 14.5px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: $text;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+
+  // Round download button
+  .doc-dl {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(84, 101, 111, 0.45);
+    color: #54656f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+
+    &.busy {
+      border-color: rgba(11, 122, 184, 0.2);
+      border-top-color: $blue;
+      animation: doc-spin 0.8s linear infinite;
+    }
+  }
+
+  &:hover .doc-dl:not(.busy) {
+    background: $blue;
+    border-color: $blue;
+    color: #fff;
+  }
+}
+
+.doc-sub {
+  padding: 5px 9px 0;
+  font-size: 11.5px;
+  color: $muted;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes doc-spin {
+  to { transform: rotate(360deg); }
+}
+
+.upload-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.6);
+  border-top-color: $blue;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- Floating bits ----------
+.scroll-down {
+  position: fixed;
+  right: 16px;
+  bottom: 96px;
+  z-index: 20;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff;
+  color: #54656f;
+  font-size: 22px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  .count {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    background: $blue;
+    color: #fff;
+    font-size: 11px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    padding: 0 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 100px;
+  transform: translateX(-50%);
+  z-index: 30;
+  background: rgba(13, 47, 66, 0.92);
+  color: #fff;
+  font-size: 13.5px;
+  padding: 8px 16px;
+  border-radius: 18px;
+  max-width: 90%;
+  text-align: center;
+}
+
+// ---------- Footer / composer (same shapes as the clients-chats reference, in SITE CRM blue) ----------
+.chat-footer {
+  // Transparent: the page wallpaper shows through, so the message box floats on it
+  background: transparent;
+  position: relative;
+}
+
+.icon-btn {
+  background: none;
+  border: 0;
+  padding: 6px;
+  color: #54656f;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  text-decoration: none;
+
+  &.light {
+    color: #fff;
+  }
+}
+
+// [ tall white pill ] (round button)
+.wa-compose {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+}
+
+.wa-box {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.18);
+  overflow: hidden;
+}
+
+.wa-replybar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 8px 0;
+
+  .quote {
+    flex: 1;
+    margin: 0;
+    cursor: default;
+  }
+}
+
+.wa-input-row {
+  display: flex;
+  align-items: flex-end;
+  min-height: 54px;
+  padding: 0 6px;
+
+  // The message box (rich editor): Google emoji pictures inline, grows up to 5 lines
+  .wa-editor {
+    flex: 1 1 auto;
+    min-width: 0;
+    outline: none;
+    font-size: 17px;
+    line-height: 24px;
+    padding: 15px 4px;
+    max-height: 144px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: $text;
+    cursor: text;
+    user-select: text;
+    -webkit-user-select: text;
+
+    &:empty::before {
+      content: attr(data-placeholder);
+      color: $muted;
+      pointer-events: none;
+    }
+
+    ::ng-deep img.in-emoji {
+      width: 22px;
+      height: 22px;
+      vertical-align: -5px;
+      margin: 0 1px;
+    }
+  }
+}
+
+.wa-ib {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 27px;
+    color: #3b4a54;
+  }
+
+  &.small {
+    width: 32px;
+    height: 32px;
+
+    ion-icon {
+      font-size: 20px;
+    }
+  }
+}
+
+.wa-action {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 3px;
+}
+
+.wa-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: $blue;
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.25);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition: transform 0.12s ease;
+
+  ion-icon {
+    width: 30px;
+    height: 30px;
+    font-size: 24px;
+    color: #fff;
+    pointer-events: none;
+  }
+
+  ion-icon[name='send'] {
+    width: 22px;
+    height: 22px;
+    font-size: 20px;
+    margin-left: 3px;
+  }
+
+  &.mic.active {
+    background: $navy;
+  }
+}
+
+// Holding the mic: red mic, time, "Slide to cancel"
+.wa-recording {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 16px;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.18);
+  overflow: hidden;
+
+  .rec-dot {
+    font-size: 24px;
+    color: #ea0038;
+    animation: rec-blink 1s infinite;
+  }
+
+  .rec-time {
+    font-size: 22px;
+    color: #3b4a54;
+    min-width: 54px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slide-cancel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 16px;
+    color: $muted;
+    white-space: nowrap;
+
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+@keyframes rec-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.lock-pill {
+  position: absolute;
+  right: 9px;
+  bottom: 70px;
+  width: 46px;
+  height: 112px;
+  border-radius: 26px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(11, 20, 26, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 5;
+
+  ion-icon {
+    font-size: 22px;
+    color: $muted;
+  }
+}
+
+// Locked recording panel: time + live wave + mic, then Delete / Pause / Send
+.rec-locked {
+  background: #fff;
+  border-radius: 24px 24px 0 0;
+  padding: 18px 16px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 10px rgba(11, 20, 26, 0.12);
+}
+
+.rec-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 54px;
+
+  .rec-time {
+    font-size: 24px;
+    color: $text;
+    min-width: 56px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-dot {
+    font-size: 30px;
+    color: #ea0038;
+    animation: rec-blink 1s infinite;
+
+    &.paused {
+      animation: none;
+      color: #8696a0;
+    }
+  }
+}
+
+.wave-live {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 40px;
+  overflow: hidden;
+
+  span {
+    width: 3px;
+    height: 8px;
+    border-radius: 2px;
+    background: #3b4a54;
+    animation: wave-bar 0.9s ease-in-out infinite alternate;
+  }
+
+  &.paused span {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes wave-bar {
+  from {
+    height: 5px;
+  }
+
+  to {
+    height: 34px;
+  }
+}
+
+.rec-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+
+  button {
+    border: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .rec-del {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #fde3e8;
+    color: #ea0038;
+
+    ion-icon {
+      font-size: 26px;
+    }
+  }
+
+  .rec-pause {
+    flex: 1;
+    height: 54px;
+    border-radius: 27px;
+    background: #f0f2f5;
+    font: inherit;
+    font-size: 17px;
+    font-weight: 500;
+    color: $text;
+    gap: 8px;
+
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+
+  .rec-send {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: $blue;
+    color: #fff;
+
+    ion-icon {
+      font-size: 24px;
+      margin-left: 2px;
+    }
+  }
+}
+
+// Attach sheet under the message box
+.attach-inline {
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+  padding: 8px 16px 18px;
+}
+
+.attach-handle {
+  width: 44px;
+  height: 4px;
+  margin: 4px auto 16px;
+  border-radius: 2px;
+  background: #c5cdd2;
+}
+
+.attach-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px 10px;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    color: $muted;
+    line-height: 1.25;
+    padding: 0;
+    text-align: center;
+    cursor: pointer;
+  }
+}
+
+.attach-pill {
+  width: 100%;
+  height: 54px;
+  border: 1px solid #d1d7db;
+  border-radius: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+
+  ion-icon {
+    font-size: 26px;
+  }
+}
+
+// Emoji panel: top bar, 7 big Google emojis a row, groups bar at the bottom
+.wa-emoji-panel {
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08);
+
+  .wa-emoji-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px 4px;
+
+    button {
+      background: none;
+      border: 0;
+      padding: 4px;
+      color: $text;
+      font-size: 24px;
+      display: flex;
+      cursor: pointer;
+    }
+
+    .seg {
+      background: #e9edef;
+      border-radius: 20px;
+      padding: 6px 40px;
+      font-size: 22px;
+      color: $text;
+      display: flex;
+    }
+  }
+
+  emoji-mart {
+    display: block;
+  }
+
+  ::ng-deep .emoji-mart {
+    width: 100% !important;
+    border: 0;
+    background: #fff;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+  }
+
+  // The groups bar sits at the bottom, like WhatsApp
+  ::ng-deep .emoji-mart-bar:first-child {
+    order: 3;
+    border-top: 1px solid #e9edef;
+    border-bottom: 0;
+  }
+
+  ::ng-deep .emoji-mart-search {
+    order: 1;
+  }
+
+  ::ng-deep .emoji-mart-scroll {
+    order: 2;
+    height: 270px;
+    padding: 0 8px 8px;
+  }
+
+  ::ng-deep .emoji-mart-category-label span {
+    font-size: 14px;
+    font-weight: 500;
+    color: $muted;
+    text-transform: none;
+  }
+
+  ::ng-deep .emoji-mart-emoji {
+    padding: 4px 2px;
+  }
+
+  ::ng-deep .emoji-mart-anchor-selected {
+    color: $text !important;
+  }
+
+  ::ng-deep .emoji-mart-anchor-bar {
+    background-color: $text !important;
+  }
+
+  emoji-mart:not(.search-on) ::ng-deep .emoji-mart-search {
+    display: none;
+  }
+
+  ::ng-deep .emoji-mart-search {
+    position: relative;
+    margin: 6px 14px 8px;
+    padding: 0;
+  }
+
+  ::ng-deep .emoji-mart-search input {
+    height: 40px;
+    border: 0 !important;
+    border-radius: 22px;
+    background: #f0f2f5;
+    padding: 0 44px 0 18px;
+    font-size: 15px;
+    color: $text;
+    outline: none;
+    box-shadow: none;
+  }
+
+  ::ng-deep .emoji-mart-search-icon {
+    right: 14px;
+    top: 50% !important;
+    transform: translateY(-50%);
+    opacity: 0.7;
+  }
+}
+
+// Emojis inside message text are Google pictures
+.message-text ::ng-deep img.in-emoji {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
+  margin: 0 1px;
+  display: inline-block;
+}
+
+.big-emoji .message-text ::ng-deep img.in-emoji {
+  width: 52px;
+  height: 52px;
+  margin: 0 2px;
+}
+
+// ---------- Overlays ----------
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: rgba(13, 47, 66, 0.97);
+  color: #fff;
+}
+
+.overlay-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.overlay-top .icon-btn {
+  color: #fff;
+}
+
+.overlay-title {
+  flex: 1;
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viewer img {
+  margin: auto;
+  max-width: 96%;
+  max-height: 85%;
+  object-fit: contain;
+}
+
+.preview-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  min-height: 0;
+
+  img,
+  video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+}
+
+.preview-doc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 80px;
+    color: #7fd3ff;
+  }
+
+  small {
+    opacity: 0.7;
+  }
+}
+
+.preview-bottom {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px 16px;
+
+  input {
+    flex: 1;
+    border: 0;
+    outline: none;
+    border-radius: 24px;
+    padding: 0 16px;
+    font-size: 16px;
+    color: $text;
+    background: #fff;
+  }
+}
+
+// A chosen document comes up from the bottom over the chat (like the reference), not as a full page
+.overlay.doc-pick {
+  background: rgba(0, 0, 0, 0.35);
+  color: $text;
+  justify-content: flex-end;
+
+  .overlay-top {
+    background: #fff;
+    border-radius: 18px 18px 0 0;
+    height: 52px;
+
+    .icon-btn {
+      color: #3b4a54;
+    }
+
+    .overlay-title {
+      font-weight: 500;
+    }
+  }
+
+  .preview-body {
+    flex: 0 0 auto;
+    background: #fff;
+    padding: 4px 16px 14px;
+  }
+
+  .preview-body {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .preview-pdf {
+    width: 100%;
+    max-height: 45vh;
+    object-fit: contain;
+    object-position: top;
+    background: #fff;
+    border: 1px solid #e9edef;
+    border-radius: 12px;
+  }
+
+  .preview-doc {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    background: #f0f2f5;
+    border-radius: 12px;
+    padding: 14px;
+    text-align: left;
+
+    ion-icon {
+      font-size: 40px;
+      color: #e53935;
+    }
+
+    .pd-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    b {
+      font-size: 15px;
+      color: $text;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    span {
+      font-size: 13px;
+      color: $muted;
+    }
+  }
+
+  .preview-bottom {
+    background: #fff;
+    padding-top: 4px;
+
+    input {
+      background: #f0f2f5;
+    }
+  }
+}
+
+// "Load older messages" at the top of the chat
+.load-older {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 2px;
+
+  .lo-btn,
+  .lo-busy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 1px 1px rgba(11, 20, 26, 0.13);
+    font-size: 12.5px;
+    color: $muted;
+  }
+
+  .lo-btn {
+    border: 0;
+    color: $blue;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .lo-spin {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(11, 122, 184, 0.25);
+    border-top-color: $blue;
+    border-radius: 50%;
+    animation: doc-spin 0.8s linear infinite;
+  }
+}
+
+// =====================================================================
+// Groups, @mentions, threads, voice note transcripts
+// =====================================================================
+
+// "Admin created group …"
+.system-msg {
+  display: flex;
+  justify-content: center;
+  margin: 8px 0;
+
+  span {
+    max-width: 85%;
+    background: #fdf6d8;
+    color: #54656f;
+    font-size: 12.5px;
+    text-align: center;
+    padding: 5px 12px;
+    border-radius: 8px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+  }
+}
+
+// Sender's name on the first bubble of a run (groups)
+.sender-name {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  .message-bubble.media &,
+  .message-bubble.doc & {
+    padding: 4px 8px 2px;
+  }
+}
+
+// @Name inside a message
+:host ::ng-deep .mention-tag {
+  color: $blue;
+  font-weight: 600;
+
+  &.me {
+    background: rgba(11, 122, 184, 0.14);
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+}
+
+// @Name chip in the message box (deleted as one piece)
+:host ::ng-deep .wa-editor .mention {
+  color: $blue;
+  font-weight: 600;
+  background: rgba(11, 122, 184, 0.1);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+// Member suggestions while typing "@"
+.mention-list {
+  margin: 0 8px 6px 60px;
+  max-width: 340px;
+  max-height: 232px;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px rgba(11, 20, 26, 0.18);
+  padding: 6px;
+
+  &.in-thread {
+    margin: 0 0 8px;
+  }
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $text;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+
+    &.on,
+    &:hover {
+      background: #eaf3fa;
+    }
+
+    img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+    }
+  }
+}
+
+// "3 replies · Last reply 2:30 PM" under a message
+.thread-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px -2px 0;
+  padding: 5px 6px;
+  border: 0;
+  border-top: 1px solid rgba(11, 20, 26, 0.08);
+  border-radius: 0 0 6px 6px;
+  background: transparent;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+
+  .message-bubble.media &,
+  .message-bubble.doc & {
+    margin: 4px 0 -4px;
+    padding: 6px 9px;
+  }
+
+  &:hover {
+    background: rgba(11, 122, 184, 0.06);
+  }
+
+  .tl-faces {
+    display: inline-flex;
+
+    img {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #fff;
+      margin-left: -6px;
+
+      &:first-child {
+        margin-left: 0;
+      }
+    }
+  }
+
+  .tl-count {
+    color: $blue;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tl-last {
+    flex: 1;
+    min-width: 0;
+    color: $muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  ion-icon {
+    color: $muted;
+    font-size: 14px;
+  }
+}
+
+// Voice note transcript under the player
+.vt {
+  display: block;
+  width: 100%;
+  max-width: 250px;
+  font: inherit;
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(11, 20, 26, 0.04);
+  text-align: left;
+  cursor: pointer;
+
+  .vt-label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: $muted;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-bottom: 2px;
+
+    .vt-more {
+      margin-left: auto;
+      font-size: 14px;
+      transition: transform 0.15s;
+    }
+  }
+
+  &.open .vt-more {
+    transform: rotate(180deg);
+  }
+
+  .vt-text {
+    font-size: 14px;
+    line-height: 1.4;
+    color: $text;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &.open .vt-text {
+    -webkit-line-clamp: unset;
+    display: block;
+  }
+}
+
+// What is being said, live, while recording
+.live-transcript {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 8px 6px;
+  padding: 8px 12px;
+  max-height: 96px;
+  overflow-y: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(11, 20, 26, 0.15);
+  font-size: 14px;
+  line-height: 1.4;
+  color: $text;
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: $blue;
+  }
+
+  i {
+    color: $muted;
+  }
+
+  .lt-wait {
+    color: $muted;
+    font-style: italic;
+  }
+}
+
+// ---------- Thread panel ----------
+.thread-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(11, 20, 26, 0.35);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.thread-panel {
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  box-shadow: -6px 0 24px rgba(0, 0, 0, 0.15);
+  animation: th-in 0.2s ease-out;
+}
+
+@keyframes th-in {
+  from { transform: translateX(40px); opacity: 0; }
+}
+
+.th-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  padding-top: calc(10px + var(--ion-safe-area-top, 0px));
+  border-bottom: 1px solid #e9edef;
+}
+
+.th-icon {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #54656f;
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &:hover {
+    background: #f0f2f5;
+  }
+}
+
+.th-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: $navy;
+}
+
+.th-sub {
+  font-size: 13px;
+  color: $muted;
+}
+
+.th-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 14px;
+}
+
+.th-parent,
+.th-reply {
+  display: flex;
+  gap: 10px;
+  padding: 8px 4px;
+}
+
+.th-parent {
+  background: #f5f9fc;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.th-av {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.th-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.th-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+
+  b {
+    font-size: 14px;
+    color: $navy;
+  }
+
+  span {
+    font-size: 11.5px;
+    color: $muted;
+  }
+
+  .th-tick {
+    font-size: 13px;
+    color: $muted;
+  }
+
+  .failed {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--ion-color-danger);
+    font-size: 16px;
+    cursor: pointer;
+  }
+}
+
+.th-text {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.4;
+  color: $text;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+
+  &.muted {
+    color: $muted;
+    font-style: italic;
+  }
+}
+
+.th-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 4px;
+  color: $muted;
+  font-size: 12.5px;
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e9edef;
+  }
+}
+
+.th-empty {
+  text-align: center;
+  color: $muted;
+  font-size: 13.5px;
+  margin-top: 18px;
+}
+
+.th-foot {
+  padding: 8px 10px;
+  padding-bottom: calc(8px + var(--ion-safe-area-bottom, 0px));
+  border-top: 1px solid #e9edef;
+  background: #f7f8fa;
+}
+
+.th-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.th-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  max-height: 140px;
+  overflow-y: auto;
+  padding: 10px 14px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 20, 26, 0.12);
+  font-size: 15.5px;
+  line-height: 24px;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: $text;
+  user-select: text;
+  -webkit-user-select: text;
+
+  &:empty::before {
+    content: attr(data-placeholder);
+    color: $muted;
+    pointer-events: none;
+  }
+
+  ::ng-deep img.in-emoji {
+    width: 22px;
+    height: 22px;
+    vertical-align: -5px;
+  }
+}
+
+.th-send {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+
+  &:disabled {
+    background: #b9c6cf;
+    box-shadow: none;
+    cursor: default;
+  }
+}
+
+// ---------- Voice note: send voice / text / both ----------
+.vr-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: rgba(11, 20, 26, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.vr-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: #fff;
+  border-radius: 18px 18px 0 0;
+  padding: 16px 16px calc(16px + var(--ion-safe-area-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.15);
+  animation: gs-up 0.2s ease-out;
+
+  audio {
+    width: 100%;
+    height: 40px;
+  }
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    min-height: 84px;
+    border: 1px solid #d9dee2;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    color: $text;
+    outline: none;
+
+    &:focus {
+      border-color: $blue;
+    }
+  }
+}
+
+@keyframes gs-up {
+  from { transform: translateY(40px); opacity: 0; }
+}
+
+.vr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.vr-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: $navy;
+
+  ion-icon {
+    color: $blue;
+  }
+}
+
+.vr-x {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #fdecec;
+  color: #d93025;
+  font-size: 19px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.vr-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: $text;
+
+  span {
+    font-weight: 400;
+    color: $muted;
+  }
+}
+
+.vr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 8px;
+}
+
+.vr-btn {
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px solid #d9dee2;
+  border-radius: 23px;
+  background: #fff;
+  color: $text;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 18px;
+    color: $blue;
+  }
+
+  &.primary {
+    background: $blue;
+    border-color: $blue;
+    color: #fff;
+
+    ion-icon {
+      color: #fff;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}
+
+// ---------- Header ⋮ menu ----------
+.contact {
+  cursor: pointer;
+}
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+}
+
+.hdr-menu {
+  position: absolute;
+  top: calc(52px + var(--ion-safe-area-top, 0px));
+  right: 8px;
+  min-width: 230px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(11, 20, 26, 0.2);
+  padding: 6px 0;
+  animation: menu-in 0.12s ease-out;
+
+  button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    font-size: 15px;
+    color: $text;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: #f5f6f6;
+    }
+
+    ion-icon {
+      font-size: 20px;
+      color: #54656f;
+    }
+  }
+}
+
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.meta .sched {
+  font-size: 12px;
+  color: $muted;
+}
+
+// *bold* _italic_ ~strike~ ```code``` inside messages
+.message-bubble code,
+.thread-panel code {
+  font-family: Consolas, Menlo, monospace;
+  font-size: 0.92em;
+  background: rgba(0, 0, 0, 0.06);
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+// ---------- Formatted messages ----------
+.message-text.rich-msg {
+  margin: 0;
+}
+
+.rich-draft {
+  margin: 0 8px 8px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(11, 20, 26, 0.16);
+  overflow: hidden;
+  animation: gs-up 0.2s ease-out;
+
+  .rd-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ion-color-primary);
+
+    span {
+      flex: 1;
+    }
+  }
+
+  .rd-x {
+    border: 0;
+    background: transparent;
+    color: #8696a0;
+    font-size: 16px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+  }
+
+  .rd-body {
+    max-height: 200px;
+    overflow-y: auto;
+    margin: 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #d6ecf8;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: $text;
+  }
+
+  .rd-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px 12px;
+
+    button {
+      height: 38px;
+      padding: 0 16px;
+      border-radius: 19px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+  }
+
+  .rd-edit {
+    border: 1.5px solid #d9dee2;
+    background: #fff;
+    color: $text;
+  }
+
+  .rd-send {
+    border: 0;
+    background: var(--ion-color-primary);
+    color: #fff;
+  }
+}
