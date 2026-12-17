@@ -73,3 +73,5 @@ uploads/
 # Local data: real users, passwords and messages (see db.example.json)
 /db.json
 backend/chat.db
+# Private: real login passwords
+/LOGINS-AND-HOW-TO-RUN.html
